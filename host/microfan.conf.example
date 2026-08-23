@@ -1,0 +1,44 @@
+# microfan.conf - configuration for microfan.sh (sourced as shell)
+# Copy to /etc/microfan.conf and adjust to your hardware.
+
+# Prefer /dev/serial/by-id/... over /dev/ttyACMx: stable across reboots/replugs.
+SERIAL_PORT=/dev/serial/by-id/usb-SparkFun_SparkFun_Pro_Micro-if00
+
+# Seconds between updates.
+INTERVAL=5
+
+# PWM sent to an enabled channel whose temperature could not be read.
+FAILSAFE_PWM=255
+
+# Channels, in the order the firmware expects them on the serial line
+# ("pwm1 pwm2" -> CHANNELS="1 2").
+CHANNELS="1 2"
+
+# Per-channel settings:
+#   CHx_DRIVER   amdgpu | nvidia
+#   CHx_PCI      full PCI address as in /sys/bus/pci/devices (lspci -D)
+#   CHx_SENSOR   amdgpu: edge | junction | mem   nvidia: gpu | memory
+#   CHx_ENABLED  1 to control from temperature, 0 to send CHx_IDLE_PWM
+#   CHx_IDLE_PWM PWM for disabled channels (default: CHx_PWM_MIN)
+
+# Channel 1: AMD Instinct MI50
+CH1_DRIVER=amdgpu
+CH1_PCI=0000:ef:00.0
+CH1_SENSOR=junction
+CH1_TEMP_MIN=55
+CH1_TEMP_MAX=85
+CH1_PWM_MIN=75
+CH1_PWM_MAX=255
+
+# Channel 2: NVIDIA Tesla V100 (enable once the driver is installed;
+# nvidia-smi only reports core temp on Volta, so use a lower TEMP_MAX
+# than you would with a junction sensor).
+CH2_DRIVER=nvidia
+CH2_PCI=0000:17:00.0
+CH2_SENSOR=gpu
+CH2_TEMP_MIN=50
+CH2_TEMP_MAX=80
+CH2_PWM_MIN=75
+CH2_PWM_MAX=255
+CH2_ENABLED=0
+CH2_IDLE_PWM=120

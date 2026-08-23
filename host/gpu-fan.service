@@ -1,0 +1,12 @@
+[Unit]
+Description=External GPU fan controller (microfan)
+After=multi-user.target
+
+[Service]
+ExecStart=/usr/local/bin/microfan.sh /etc/microfan.conf
+Restart=always
+RestartSec=5
+User=rtorrero
+
+[Install]
+WantedBy=multi-user.target
