@@ -10,6 +10,11 @@ INTERVAL=5
 # PWM sent to an enabled channel whose temperature could not be read.
 FAILSAFE_PWM=255
 
+# Set to "max" to drive ALL channels at the highest PWM computed across
+# channels. Use when the fans share airflow over all GPUs (a hot GPU is then
+# cooled by every fan, not just its own). Default: none (independent fans).
+COUPLE_PWM=max
+
 # Channels, in the order the firmware expects them on the serial line
 # ("pwm1 pwm2" -> CHANNELS="1 2").
 CHANNELS="1 2"

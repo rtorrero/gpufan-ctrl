@@ -25,6 +25,10 @@ source "$CONFIG_FILE"
 : "${CHANNELS:?CHANNELS must be set in $CONFIG_FILE}"
 INTERVAL="${INTERVAL:-5}"
 FAILSAFE_PWM="${FAILSAFE_PWM:-255}"
+# COUPLE_PWM=max: drive every channel at the highest PWM computed across all
+# channels. Use when the fans share airflow over all GPUs (e.g. front/back
+# pair in the same duct) so one hot GPU raises them all.
+COUPLE_PWM="${COUPLE_PWM:-none}"
 
 # --- temperature backends ---------------------------------------------------
 # Each backend takes (pci_address, sensor_label) and prints an integer/float
@@ -102,6 +106,7 @@ echo "microfan: config=$CONFIG_FILE port=$SERIAL_PORT channels=$CHANNELS interva
 while true; do
   line=""
   status=""
+  pwm_max=0
 
   for ch in $CHANNELS; do
     driver_var="CH${ch}_DRIVER";   driver="${!driver_var:-}"
@@ -129,7 +134,14 @@ while true; do
       fi
     fi
     line+="$pwm "
+    [ "$pwm" -gt "$pwm_max" ] && pwm_max="$pwm"
   done
+
+  if [[ "$COUPLE_PWM" == "max" ]]; then
+    line=""
+    for ch in $CHANNELS; do line+="$pwm_max "; done
+    status+="(coupled pwm=$pwm_max) "
+  fi
 
   echo "$status"
   send_line "${line% }" || echo "ERROR: could not send '$line' to serial" >&2
